@@ -1,4 +1,4 @@
-# Hadron for Android
+# Amalit for Android
 
 Native Android client for the [Hadron](https://hadronmemory.com) knowledge-memory
 platform, and the counterpart of [hadron-ios](../hadron-ios). v1 scope: sign in
