@@ -217,9 +217,18 @@ class OAuthService(
      * Reuse a cached client id, else dynamically register one and cache it.
      * The cache matters: `/oauth/register` is rate-limited to 10/min/IP, so
      * re-registering on every launch would lock the user out.
+     *
+     * The cached id is reused only if it was issued by the current server. An
+     * id from another server (an update that moved the app to a new backend,
+     * or one cached before the issuing server was recorded) is unknown here —
+     * `/oauth/authorize` answers `invalid_client` — so register again. That
+     * happens once per server change, well inside the rate limit.
      */
     private suspend fun ensureClientId(registrationEndpoint: String?): String {
-        store.get(SecureStore.Key.CLIENT_ID)?.let { return it }
+        val cached = store.get(SecureStore.Key.CLIENT_ID)
+        if (cached != null && store.get(SecureStore.Key.CLIENT_ID_SERVER) == config.baseUrl) {
+            return cached
+        }
 
         val endpoint = registrationEndpoint ?: config.registrationFallbackUrl
         val body = AmalitHttp.json.encodeToString(
@@ -253,6 +262,7 @@ class OAuthService(
                 throw OAuthException.RegistrationFailed("malformed registration response")
             }
             store.set(clientId, SecureStore.Key.CLIENT_ID)
+            store.set(config.baseUrl, SecureStore.Key.CLIENT_ID_SERVER)
             clientId
         }
     }
