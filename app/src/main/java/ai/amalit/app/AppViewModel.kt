@@ -276,18 +276,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
+        private val isProduction = BuildConfig.AMALIT_ENVIRONMENT == "production"
+
         /**
          * This app's identity against the Amalit platform. The redirect scheme
          * and client name are distinct from the iOS and macOS apps', so DCR
          * registers (and the secure store caches) a separate client id per app.
+         *
+         * The servers come from the build flavor (app/build.gradle.kts). The
+         * secure store is per environment: the cached DCR client id belongs to
+         * one server, so sharing it across flavors would break sign-in after
+         * switching builds. Production keeps the original "ai.amalit.app" name
+         * so existing installs stay signed in. A new store name must also be
+         * excluded in res/xml/backup_rules.xml and data_extraction_rules.xml.
          */
         val config = AmalitClientConfig(
-            baseUrl = "https://api-us.amalit.ai",
-            portalBaseUrl = "https://us.amalit.ai",
+            baseUrl = BuildConfig.AMALIT_API_BASE_URL,
+            portalBaseUrl = BuildConfig.AMALIT_PORTAL_BASE_URL,
             callbackScheme = "ai.amalit.app",
             redirectUri = "ai.amalit.app://oauth-callback",
-            clientName = "Amalit for Android",
-            storeName = "ai.amalit.app",
+            clientName = if (isProduction) "Amalit for Android"
+                else "Amalit for Android (${BuildConfig.AMALIT_ENVIRONMENT})",
+            storeName = if (isProduction) "ai.amalit.app"
+                else "ai.amalit.app.${BuildConfig.AMALIT_ENVIRONMENT}",
         )
     }
 }
