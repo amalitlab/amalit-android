@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launch/splash background — hadron-ios' LaunchBackground colorset. -->
+    <!-- Launch/splash background — amalit-ios' LaunchBackground colorset. -->
     <color name="launch_background">#FFFFFFFF</color>
 
     <!-- Adaptive-icon plate. The mark is a black glyph on transparency. -->

@@ -14,10 +14,10 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HadronAndroid"
+rootProject.name = "AmalitAndroid"
 
-// :hadronkit is the port of hadron-ios' HadronKit Swift package — the shared
+// :amalitkit is the port of amalit-ios' AmalitKit Swift package — the shared
 // client stack (OAuth, secure storage, GraphQL). Kept a separate module so the
 // UI can never reach around it into raw HTTP.
-include(":hadronkit")
+include(":amalitkit")
 include(":app")

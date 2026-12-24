@@ -5,5 +5,5 @@
     token still must not travel.
 -->
 <full-backup-content>
-    <exclude domain="sharedpref" path="com.hadronmemory.android.xml" />
+    <exclude domain="sharedpref" path="ai.amalit.app.xml" />
 </full-backup-content>
