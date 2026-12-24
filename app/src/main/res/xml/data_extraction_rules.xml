@@ -9,8 +9,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="ai.amalit.app.xml" />
+        <exclude domain="sharedpref" path="ai.amalit.app.staging.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="ai.amalit.app.xml" />
+        <exclude domain="sharedpref" path="ai.amalit.app.staging.xml" />
     </device-transfer>
 </data-extraction-rules>

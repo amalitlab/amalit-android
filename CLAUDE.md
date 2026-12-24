@@ -42,9 +42,23 @@ end-of-session; context decays).
 ## Build & run
 
 ```bash
-./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleProductionDebug        # or :app:assembleStagingDebug
+adb install -r app/build/outputs/apk/production/debug/app-production-debug.apk
 ```
+
+**Flavors** (one application ID, `ai.amalit.app` = one Play Console app; values in
+`app/build.gradle.kts` → `productFlavors`, read at runtime from `BuildConfig`):
+
+| Flavor | API / portal | Secure-store name |
+|---|---|---|
+| `production` (default) | `api-us.amalit.ai` / `us.amalit.ai` | `ai.amalit.app` |
+| `staging` | `amalit-staging-api.baragaun.com` / `amalit-staging.baragaun.com` | `ai.amalit.app.staging` |
+
+Both flavors share the application ID, so only one is installed at a time —
+installing the other replaces it. Staging bundles go to an internal/closed testing
+track only — never promote one to production. Add or change an environment in
+`app/build.gradle.kts` only — never hard-code a host in Kotlin. A new secure-store
+name must also be excluded in `res/xml/backup_rules.xml` and `data_extraction_rules.xml`.
 
 Gradle needs a JDK 17+; Android Studio's bundled JBR works:
 `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`.
@@ -52,12 +66,13 @@ Gradle needs a JDK 17+; Android Studio's bundled JBR works:
 ## Play Store upload
 
 ```bash
-./gradlew :app:bundleRelease
+./gradlew :app:bundleProductionRelease   # staging: :app:bundleStagingRelease
 ```
 
 The bundle is deliberately **unsigned** — signing happens with the owner's
 upload key or Play App Signing, never from this repo. Bump `versionCode` (and
-`versionName` where it matters) in `app/build.gradle.kts` before each upload.
+`versionName` where it matters) in `app/build.gradle.kts` before each upload;
+`versionCode` is shared by both flavors, so each upload of either needs a new one.
 
 ## Things to know
 
@@ -65,8 +80,9 @@ upload key or Play App Signing, never from this repo. Bump `versionCode` (and
   UI-free: no Compose, no Activity beyond the `Activity` the Custom Tab needs to
   launch from. When the iOS/macOS AmalitKit changes, this is the module that has
   to follow.
-- **Application ID** is `ai.amalit.app` (same as the iOS bundle ID); the same
-  string is the OAuth callback scheme and the secure-store name. Changing it
+- **Application ID** is `ai.amalit.app` (same as the iOS bundle ID); for every flavor; the same
+  string is the OAuth callback scheme and the production secure-store name (the
+  store is per environment: the cached DCR client id is server-specific). Changing it
   makes a new Play Console app and signs every user out, so don't.
 - **AGP 9 compiles Kotlin itself** ("built-in Kotlin") — do NOT add the
   `org.jetbrains.kotlin.android` plugin; AGP 9 fails the build if you do. Only
@@ -108,6 +124,6 @@ upload key or Play App Signing, never from this repo. Bump `versionCode` (and
   `app/lint.xml`.
 - **Lint suppressions live in `app/lint.xml`, scoped by path or message —
   deliberately not a baseline file.** A baseline swallows whatever else happens
-  to be failing the day it is regenerated. `lintRelease` should report exactly
+  to be failing the day it is regenerated. `lintProductionRelease` / `lintStagingRelease` should each report exactly
   one warning: `OldTargetApi` on `targetSdk = 36`, kept on purpose as the
   reminder to bump it for the next release.
