@@ -36,6 +36,13 @@ class SecureStore(context: Context, storeName: String) {
         CLIENT_ID("oauth-client-id"),
 
         /**
+         * The server (`AmalitClientConfig.baseUrl`) that issued [CLIENT_ID]. A
+         * client id is only valid on the server that registered it, so a cached
+         * id whose server differs from the current one is discarded.
+         */
+        CLIENT_ID_SERVER("oauth-client-id-server"),
+
+        /**
          * The in-flight authorization (PKCE verifier + state). Persisted so a
          * redirect that arrives after the app process was killed — routine on
          * Android while the browser is in front, and near-certain on the email

@@ -67,7 +67,7 @@ unsigned and succeeds — that's the fresh-clone case, so `assembleRelease` and
 ## Auth
 
 The app signs in via Amalit's OAuth 2.1 authorization server
-(`srv.hadronmemory.com`): discovery → dynamic client registration (client id
+(`api-us.amalit.ai`, the US server): discovery → dynamic client registration (client id
 cached in the secure store) → PKCE S256 authorization in a Chrome Custom Tab
 (provider choice: Apple, GitHub, Google, or an email magic link) → token
 exchange. The issued `hdr_user_*` key is a long-lived bearer; there is no
@@ -94,7 +94,7 @@ Owner-side, none of it in this repo:
   `amalit-ios/Amalit/PrivacyInfo.xcprivacy`.
 - **Account deletion**: Play requires in-app initiation *and* a web deletion URL.
   In-app lives under the account menu → Manage Account → portal `/app/account`;
-  declare `https://hadronmemory.com/app/account` as the deletion URL.
+  declare `https://us.amalit.ai/app/account` as the deletion URL.
 - Store listing assets live in `store/`. Note the two have **opposite** alpha
   requirements — easy to get backwards:
   - `play-icon-512.png` — 512×512, **32-bit PNG with alpha**. The iOS source
