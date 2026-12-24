@@ -1,5 +1,5 @@
 <!--
-    Adaptive-icon foreground: the round Hadron mark scaled into the 66dp safe
+    Adaptive-icon foreground: the round Amalit mark scaled into the 66dp safe
     zone of the 108dp canvas (21dp inset on every side), so no launcher mask
     can clip it. Doubles as the monochrome layer — the mark is a single-colour
     glyph on transparency, which is exactly what themed icons want.
@@ -11,7 +11,7 @@
         android:right="21dp"
         android:bottom="21dp">
         <bitmap
-            android:src="@drawable/hadron_mark"
+            android:src="@drawable/amalit_mark"
             android:gravity="fill" />
     </item>
 </layer-list>

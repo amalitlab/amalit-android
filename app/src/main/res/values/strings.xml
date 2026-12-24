@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hadron</string>
+    <string name="app_name">Amalit</string>
 
     <!-- Sign-in -->
     <string name="tagline">Knowledge lego-style</string>
@@ -8,7 +8,7 @@
     <string name="sign_in_github">Continue with GitHub</string>
     <string name="sign_in_google">Continue with Google</string>
     <string name="sign_in_email">Continue with Email</string>
-    <string name="sign_in_explainer">Sign in with your Hadron account to search your memories.</string>
+    <string name="sign_in_explainer">Sign in with your Amalit account to search your memories.</string>
     <string name="sign_in_legal">By continuing you agree to the Terms of Service and Privacy Statement.</string>
     <string name="sign_in_legal_terms">Terms of Service</string>
     <string name="sign_in_legal_privacy">Privacy Statement</string>
@@ -24,7 +24,7 @@
     <string name="searching">Searching…</string>
     <string name="memories_header">Memories (%1$d)</string>
     <string name="no_memories_title">No memories yet</string>
-    <string name="no_memories_body">Create your first memory on the Hadron portal — it will appear here, ready to search.</string>
+    <string name="no_memories_body">Create your first memory on the Amalit portal — it will appear here, ready to search.</string>
     <string name="open_the_portal">Open the Portal</string>
     <string name="no_results_title">No results</string>
     <string name="no_results_body">No nodes match “%1$s”.</string>
@@ -37,7 +37,7 @@
     <string name="manage_account">Manage Account</string>
     <string name="about">About</string>
     <string name="sign_out">Sign Out</string>
-    <string name="sign_out_confirm_title">Sign out of Hadron?</string>
+    <string name="sign_out_confirm_title">Sign out of Amalit?</string>
     <string name="sign_out_confirm_body">You will need to sign in again to reach your memories.</string>
 
     <!-- Detail screens -->
@@ -58,7 +58,7 @@
 
     <!-- About -->
     <string name="about_version">Version %1$s (%2$d)</string>
-    <string name="about_website">hadronmemory.com</string>
+    <string name="about_website">amalit.ai</string>
     <string name="about_documentation">Documentation</string>
     <string name="about_legal">Legal</string>
     <string name="about_privacy">Privacy Statement</string>
