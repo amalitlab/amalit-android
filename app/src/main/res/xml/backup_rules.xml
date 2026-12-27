@@ -6,4 +6,5 @@
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="ai.amalit.app.xml" />
+    <exclude domain="sharedpref" path="ai.amalit.app.staging.xml" />
 </full-backup-content>

@@ -63,6 +63,31 @@ android {
         manifestPlaceholders["oauthRedirectScheme"] = "ai.amalit.app"
     }
 
+    // One app, two servers — like Flutter flavors. Both flavors keep
+    // applicationId ai.amalit.app, so they are the same Play Console app (and
+    // the same OAuth callback scheme); only the server they talk to differs.
+    // Staging bundles go to an internal/closed testing track, never production.
+    // versionCode is shared, so every upload of either flavor needs a new one.
+    // Add or change an environment here only — never hard-code a host in Kotlin.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("production") {
+            dimension = "environment"
+            isDefault = true
+            resValue("string", "app_name", "Amalit")
+            buildConfigField("String", "AMALIT_ENVIRONMENT", "\"production\"")
+            buildConfigField("String", "AMALIT_API_BASE_URL", "\"https://api-us.amalit.ai\"")
+            buildConfigField("String", "AMALIT_PORTAL_BASE_URL", "\"https://us.amalit.ai\"")
+        }
+        create("staging") {
+            dimension = "environment"
+            resValue("string", "app_name", "Amalit Staging")
+            buildConfigField("String", "AMALIT_ENVIRONMENT", "\"staging\"")
+            buildConfigField("String", "AMALIT_API_BASE_URL", "\"https://amalit-staging-api.baragaun.com\"")
+            buildConfigField("String", "AMALIT_PORTAL_BASE_URL", "\"https://amalit-staging.baragaun.com\"")
+        }
+    }
+
     signingConfigs {
         releaseSigning?.let { creds ->
             create("release") {
@@ -97,6 +122,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true // AGP 9 defaults this off; the flavors set app_name
     }
 
     packaging {
