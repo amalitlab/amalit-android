@@ -282,6 +282,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
          * registers (and the secure store caches) a separate client id per app.
          */
         val config = AmalitClientConfig(
+            baseUrl = "https://api-us.amalit.ai",
+            portalBaseUrl = "https://us.amalit.ai",
             callbackScheme = "ai.amalit.app",
             redirectUri = "ai.amalit.app://oauth-callback",
             clientName = "Amalit for Android",
