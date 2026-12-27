@@ -13,6 +13,7 @@ import ai.amalit.amalitkit.MeUser
 import ai.amalit.amalitkit.Memory
 import ai.amalit.amalitkit.OAuthService
 import ai.amalit.amalitkit.SecureStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -93,12 +94,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             // A pending magic-link sign-in outlives the process on purpose: the
             // user is off in their mail app and the link may land minutes from
-            // now. Any other provider's leg happens entirely inside the Custom
-            // Tab, so a leftover record just means it was abandoned.
+            // now.
             oauth.pendingProvider() == OAuthService.LoginProvider.EMAIL ->
                 _state.update { it.copy(authState = AuthState.AwaitingEmailLink) }
 
-            else -> oauth.cancelPendingAuthorization()
+            // Any other provider's leftover record must be left alone, not
+            // cleaned up: if the process was killed behind the Custom Tab, this
+            // init runs *because* the redirect is arriving, and onRedirect needs
+            // the record to finish. An abandoned one is harmless — it is checked
+            // against its own state, and the next sign-in overwrites it.
         }
     }
 
@@ -252,6 +256,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val results = client.findNodes(trimmed)
                 _state.update { it.copy(searchResults = results, isSearching = false) }
+            } catch (e: CancellationException) {
+                // Superseded by a newer keystroke, which owns the state now.
+                throw e
             } catch (e: Exception) {
                 _state.update { it.copy(isSearching = false) }
                 handle(e)

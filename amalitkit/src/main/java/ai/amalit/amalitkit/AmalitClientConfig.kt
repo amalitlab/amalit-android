@@ -72,8 +72,8 @@ data class AmalitClientConfig(
     fun portalUrl(forUrn: String): String =
         "$portalBaseUrl/app/u/" + Uri.encode(forUrn, PATH_SEGMENT_SAFE)
 
-    /** The portal's signed-in root. */
-    val portalAppUrl: String get() = "$portalBaseUrl/app"
+    /** The portal's signed-in landing page. Bare `/app` has no page and 404s. */
+    val portalAppUrl: String get() = "$portalBaseUrl/app/dashboard"
 
     /** Account management, including the store-required deletion affordance. */
     val portalAccountUrl: String get() = "$portalBaseUrl/app/account"
