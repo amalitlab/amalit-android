@@ -11,7 +11,7 @@
 # (2.22:1) is REJECTED. 1080x1920 is also Google's recommended portrait size
 # for promotion eligibility. Build a matching AVD with:
 #
-#   avdmanager create avd -n hadron_store_1080x1920 -d pixel_2 \
+#   avdmanager create avd -n amalit_store_1080x1920 -d pixel_2 \
 #     -k "system-images;android-36.1;google_apis_playstore;arm64-v8a"
 #
 # adb screencap emits RGBA; Play requires 24-bit PNG with no alpha, so every
@@ -22,7 +22,7 @@
 # guessing — a stray tap opens a link in Chrome and you capture Chrome.
 set -euo pipefail
 
-PKG=com.hadronmemory.android
+PKG=ai.amalit.app
 OUT=store/screenshots
 ADB="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
 mkdir -p "$OUT"

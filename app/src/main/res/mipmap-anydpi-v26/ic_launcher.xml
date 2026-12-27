@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    No <monochrome>: the Hadron mark is a two-tone opaque disc, so its alpha
+    No <monochrome>: the Amalit mark is a two-tone opaque disc, so its alpha
     silhouette is a featureless circle. A themed icon of a plain blob reads
     worse than the system falling back to the full-colour icon.
 -->

@@ -16,13 +16,13 @@ import pathlib
 
 W, H = 1024, 500
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MARK = ROOT / 'app/src/main/res/drawable-nodpi/hadron_mark.png'
+MARK = ROOT / 'app/src/main/res/drawable-nodpi/amalit_mark.png'
 DST = ROOT / 'store/play-feature-graphic-1024x500.png'
 
-# Brand blue (#219EBC, shared with hadron-ios' AccentColor) deepened toward a
+# Brand blue (#219EBC, shared with amalit-ios' AccentColor) deepened toward a
 # darker teal so the gradient stays calm behind white type.
 TOP, BOT = (0x2A, 0xB2, 0xD2), (0x12, 0x63, 0x7A)
-TITLE, TAGLINE = 'Hadron', 'Knowledge lego-style'
+TITLE, TAGLINE = 'Amalit', 'Knowledge lego-style'
 MARK_SIZE, GAP = 232, 48
 
 img = Image.new('RGB', (W, H))

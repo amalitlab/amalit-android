@@ -7,7 +7,7 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/Theme.Hadron"
+        android:theme="@style/Theme.Amalit"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
@@ -26,7 +26,7 @@
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Hadron">
+            android:theme="@style/Theme.Amalit">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

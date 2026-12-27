@@ -1,28 +1,33 @@
-# Agent dev guide — hadron-android
+# Agent dev guide — amalit-android
 
-This is the native Android application for the Hadron platform (Kotlin, Jetpack
-Compose, min SDK 26). It is the counterpart of `../hadron-ios`.
+This is the native Android application for the Amalit platform (Kotlin, Jetpack
+Compose, min SDK 26). It is the counterpart of `../amalit-ios`.
 
-## Use of Hadron
+## Use of Amalit
 
-Hadron is this project's institutional memory — assume it covers things that
+Amalit is this project's institutional memory — assume it covers things that
 aren't obvious from code alone (past incidents, decisions whose rationale isn't
 in the code, conventions baked into several places). Relevant memories:
 
-- `hrn:mem:hadronmemory.com:hadron-android` — memory for the Hadron Android app
+- `hrn:mem:hadronmemory.com:hadron-android` — memory for the Amalit Android app
 - `hrn:mem:hadronmemory.com:hadron-ios` — the iOS app this one ports
-- `hrn:mem:hadronmemory.com:hadron-macapp` — the macOS app (shares HadronKit with iOS)
+- `hrn:mem:hadronmemory.com:hadron-macapp` — the macOS app (shares AmalitKit with iOS)
 - `hrn:mem:hadronmemory.com:dev` — findings, conventions, ops, tasks (the routing index)
-- `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation; `hadron spec …`)
-- `hrn:mem:hadronmemory.com:hadron-server` — Hadron's server/backend
+- `hrn:mem:hadronmemory.com:specs` — product specs (loc-as-citation; `amalit spec …`)
+- `hrn:mem:hadronmemory.com:hadron-server` — Amalit's server/backend
 
-(1) **Query Hadron before reading project code.** For the topics, entities, and
+**Hadron names here are correct — don't rename them.** The platform is now Amalit, but
+the `hrn:` URNs, `hadronmemory.com`, the `hadron_*` MCP tools and the memory slugs keep
+their Hadron names for now; only the CLI moved (`hadron` → `amalit` in v2.0.0). See
+https://docs.amalit.ai/how-to/move-from-hadron-to-amalit/.
+
+(1) **Query Amalit before reading project code.** For the topics, entities, and
 decision areas in a request, run `hadron_find_nodes` first, then
 `hadron_get_node` on promising hits. Cite node `loc` values when you reference
 what you found.
 
 (2) Call `hadron_get_node` with `urn: "hrn:node:hadronmemory.com:dev:instructions"`
-to load the project introduction (what Hadron is, URN grammar, the platform-specs
+to load the project introduction (what Amalit is, URN grammar, the platform-specs
 corpus, core architecture). Read it once per session.
 
 (3) At the start of **every change** — before drafting a plan — call
@@ -56,10 +61,13 @@ upload key or Play App Signing, never from this repo. Bump `versionCode` (and
 
 ## Things to know
 
-- **`:hadronkit`** is the port of hadron-ios' `HadronKit` Swift package. Keep it
+- **`:amalitkit`** is the port of amalit-ios' `AmalitKit` Swift package. Keep it
   UI-free: no Compose, no Activity beyond the `Activity` the Custom Tab needs to
-  launch from. When the iOS/macOS HadronKit changes, this is the module that has
+  launch from. When the iOS/macOS AmalitKit changes, this is the module that has
   to follow.
+- **Application ID** is `ai.amalit.app` (same as the iOS bundle ID); the same
+  string is the OAuth callback scheme and the secure-store name. Changing it
+  makes a new Play Console app and signs every user out, so don't.
 - **AGP 9 compiles Kotlin itself** ("built-in Kotlin") — do NOT add the
   `org.jetbrains.kotlin.android` plugin; AGP 9 fails the build if you do. Only
   the Compose and serialization compiler plugins are applied, and declaring
@@ -70,7 +78,7 @@ upload key or Play App Signing, never from this repo. Bump `versionCode` (and
   the secure store and must survive sign-out (10/min rate limit); the issued
   `hdr_user_*` key never expires — a GraphQL 401 means revoked → sign out.
 - **The redirect URI must use the double-slash form**
-  (`com.hadronmemory.android://oauth-callback`). The server's DCR validator
+  (`ai.amalit.app://oauth-callback`). The server's DCR validator
   requires scheme + non-empty authority; the Apple-style single-slash form is
   rejected.
 - **The sign-in flow is split in two**, unlike iOS' single suspending call:
@@ -83,11 +91,11 @@ upload key or Play App Signing, never from this repo. Bump `versionCode` (and
   email provider is exempt (leaving the app is the expected behaviour there) and
   gets an explicit Cancel button instead.
 - **findNodes keyword mode parses a boolean grammar** — free-form input goes
-  through `HadronClient.literalSafeQuery` (quoted-phrase fallback), never raw.
+  through `AmalitClient.literalSafeQuery` (quoted-phrase fallback), never raw.
 - **Optional GraphQL variables must be OMITTED, not null.** The `buildJsonObject`
   builders make that structural: don't `put` the key. Don't reintroduce a nullable
   variables map.
-- **The brand mark (`hadron_mark.png`) is a two-tone opaque disc, not an alpha
+- **The brand mark (`amalit_mark.png`) is a two-tone opaque disc, not an alpha
   mask.** Tinting it flattens it into a filled circle. Render it as-is; it has
   enough internal contrast for both light and dark. Same reason the adaptive icon
   ships no `<monochrome>` layer.

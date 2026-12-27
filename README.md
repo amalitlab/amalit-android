@@ -1,14 +1,14 @@
-# Hadron for Android
+# Amalit for Android
 
-Native Android client for the [Hadron](https://hadronmemory.com) knowledge-memory
-platform, and the counterpart of [hadron-ios](../hadron-ios). v1 scope: sign in
-with your Hadron account and search across your memories.
+Native Android client for the [Amalit](https://amalit.ai) knowledge-memory
+platform, and the counterpart of [amalit-ios](../amalit-ios). v1 scope: sign in
+with your Amalit account and search across your memories.
 
 ## Layout
 
 - `app/` — the app module (Kotlin, Jetpack Compose / Material 3, min SDK 26).
-- `hadronkit/` — the shared client stack: OAuth 2.1 PKCE sign-in, Keystore-backed
-  secure storage, GraphQL client. A direct port of hadron-ios' `HadronKit` Swift
+- `amalitkit/` — the shared client stack: OAuth 2.1 PKCE sign-in, Keystore-backed
+  secure storage, GraphQL client. A direct port of amalit-ios' `AmalitKit` Swift
   package, kept a separate module so the UI can't reach around it into raw HTTP.
 - `gradle/libs.versions.toml` — the version catalog; the single place versions live.
 
@@ -41,13 +41,13 @@ manager, because losing them means you can no longer update the app unless
 you're on Play App Signing and request a key reset:
 
 ```bash
-keytool -genkeypair -v -keystore hadron-upload.jks -alias hadron-upload -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -keystore amalit-upload.jks -alias amalit-upload -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Then `cp keystore.properties.example keystore.properties` and fill it in.
 `storeFile` resolves relative to the repo root. CI can skip the file and set
-`HADRON_KEYSTORE_FILE`, `HADRON_KEYSTORE_PASSWORD`, `HADRON_KEY_ALIAS` and
-`HADRON_KEY_PASSWORD` instead.
+`AMALIT_KEYSTORE_FILE`, `AMALIT_KEYSTORE_PASSWORD`, `AMALIT_KEY_ALIAS` and
+`AMALIT_KEY_PASSWORD` instead.
 
 **`keyPassword` is the same value as `storePassword`.** Since JDK 9 keytool
 writes PKCS12 keystores by default — even when the file is named `.jks` — and
@@ -66,7 +66,7 @@ unsigned and succeeds — that's the fresh-clone case, so `assembleRelease` and
 
 ## Auth
 
-The app signs in via Hadron's OAuth 2.1 authorization server
+The app signs in via Amalit's OAuth 2.1 authorization server
 (`srv.hadronmemory.com`): discovery → dynamic client registration (client id
 cached in the secure store) → PKCE S256 authorization in a Chrome Custom Tab
 (provider choice: Apple, GitHub, Google, or an email magic link) → token
@@ -77,7 +77,7 @@ Because Android can kill the process while the browser is in front, the flow is
 split around a durable pending-authorization record rather than an in-memory
 continuation (see `OAuthService`). The email magic link, which completes in the
 system browser after a detour through the mail app, gets home the same way: via
-the manifest's `com.hadronmemory.android` intent-filter.
+the manifest's `ai.amalit.app` intent-filter.
 
 The token is sealed with an AES-256-GCM key in the AndroidKeyStore and excluded
 from both cloud backup and device-to-device transfer — the Android equivalent of
@@ -87,18 +87,18 @@ the iOS `ThisDeviceOnly` posture.
 
 Owner-side, none of it in this repo:
 
-- Play Console app record for `com.hadronmemory.android`; upload key or Play App
+- Play Console app record for `ai.amalit.app`; upload key or Play App
   Signing.
 - **Data safety form**: email address, name, user ID; purpose *app functionality*;
   no tracking; no third-party sharing. Mirrors
-  `hadron-ios/Hadron/PrivacyInfo.xcprivacy`.
+  `amalit-ios/Amalit/PrivacyInfo.xcprivacy`.
 - **Account deletion**: Play requires in-app initiation *and* a web deletion URL.
   In-app lives under the account menu → Manage Account → portal `/app/account`;
   declare `https://hadronmemory.com/app/account` as the deletion URL.
 - Store listing assets live in `store/`. Note the two have **opposite** alpha
   requirements — easy to get backwards:
   - `play-icon-512.png` — 512×512, **32-bit PNG with alpha**. The iOS source
-    (`hadron-ios/…/AppIcon.appiconset/icon-1024.png`) is 1024×1024 8-bit RGB
+    (`amalit-ios/…/AppIcon.appiconset/icon-1024.png`) is 1024×1024 8-bit RGB
     with no alpha, so it fails both counts and the Console offers to *crop* it,
     which would chop the artwork rather than fix it. The committed file is that
     source box-downsampled 2:1 with an opaque alpha channel added.
@@ -111,5 +111,5 @@ Owner-side, none of it in this repo:
     emits RGBA, which Play rejects, so the shots are converted. Recapture with
     `store/capture-screenshots.sh` (see its header — it expects the app already
     signed in).
-- Review access: the demo account / bypass code from hadron-server#810 works
+- Review access: the demo account / bypass code from amalit-server#810 works
   verbatim.

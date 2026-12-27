@@ -35,21 +35,21 @@ val releaseSigning: Map<String, String>? = run {
         props
     } else {
         val fromEnv = mapOf(
-            "storeFile" to System.getenv("HADRON_KEYSTORE_FILE"),
-            "storePassword" to System.getenv("HADRON_KEYSTORE_PASSWORD"),
-            "keyAlias" to System.getenv("HADRON_KEY_ALIAS"),
-            "keyPassword" to System.getenv("HADRON_KEY_PASSWORD"),
+            "storeFile" to System.getenv("AMALIT_KEYSTORE_FILE"),
+            "storePassword" to System.getenv("AMALIT_KEYSTORE_PASSWORD"),
+            "keyAlias" to System.getenv("AMALIT_KEY_ALIAS"),
+            "keyPassword" to System.getenv("AMALIT_KEY_PASSWORD"),
         ).filterValues { !it.isNullOrBlank() }.mapValues { it.value!! }
         if (REQUIRED_SIGNING_KEYS.all { fromEnv[it] != null }) fromEnv else null
     }
 }
 
 android {
-    namespace = "com.hadronmemory.android"
+    namespace = "ai.amalit.app"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.hadronmemory.android"
+        applicationId = "ai.amalit.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -59,8 +59,8 @@ android {
         // intent-filter. The server's DCR validator requires scheme +
         // non-empty authority, so the registered URI is the double-slash
         // form "<scheme>://oauth-callback" — the Apple-style single-slash
-        // form is rejected (see HadronClientConfig).
-        manifestPlaceholders["oauthRedirectScheme"] = "com.hadronmemory.android"
+        // form is rejected (see AmalitClientConfig).
+        manifestPlaceholders["oauthRedirectScheme"] = "ai.amalit.app"
     }
 
     signingConfigs {
@@ -107,7 +107,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":hadronkit"))
+    implementation(project(":amalitkit"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
