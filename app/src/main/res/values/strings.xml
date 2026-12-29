@@ -2,7 +2,7 @@
 <resources>
 
     <!-- Sign-in -->
-    <string name="tagline">Knowledge lego-style</string>
+    <string name="tagline">Your memory. Secure. Any AI.</string>
     <string name="sign_in_apple">Continue with Apple</string>
     <string name="sign_in_github">Continue with GitHub</string>
     <string name="sign_in_google">Continue with Google</string>
