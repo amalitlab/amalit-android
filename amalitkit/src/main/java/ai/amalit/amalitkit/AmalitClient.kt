@@ -29,61 +29,71 @@ class AmalitClient(
         return execute(query, MePayload.serializer()).me
     }
 
-    suspend fun myMemories(): List<Memory> = memoriesList(sharedWithMe = false)
-
     /**
-     * Memories another user granted to the caller (MemoryShare). NOT part of
-     * the default `memories()` surface — the server keeps grants behind the
-     * explicit `sharedWithMe` filter, so a complete "everything I can read"
-     * list must merge both calls.
+     * The user's memories, own and shared, a page at a time in name order.
+     * [pageSize] is capped at 200 by the server.
      */
-    suspend fun sharedMemories(): List<Memory> = memoriesList(sharedWithMe = true)
+    fun memoryPager(pageSize: Int = 50): MemoryPager = MemoryPager(pageSize, ::memoriesPage)
 
-    private suspend fun memoriesList(sharedWithMe: Boolean): List<Memory> {
-        // Uniform read surface (amalit-server #473): memories() replaces
-        // myMemories and returns an { items, total } page (limit cap 200).
-        // The old query returned the complete list, so offset-page until the
-        // envelope's total is reached — the apps show all memories.
+    private suspend fun memoriesPage(sharedWithMe: Boolean, limit: Int, offset: Int): Page<Memory> {
+        // Uniform read surface (amalit-server #473): an { items, total } page,
+        // sorted by name with an id tiebreak.
         val query = """
             query(${'$'}filter: MemoryFilter, ${'$'}limit: Int, ${'$'}offset: Int) {
               memories(filter: ${'$'}filter, limit: ${'$'}limit, offset: ${'$'}offset) {
                 total
-                items { id urn name shortDescription class }
+                items { $MEMORY_FIELDS }
               }
             }
         """.trimIndent()
-        return fetchAllPages { limit, offset ->
-            val variables = buildJsonObject {
-                put("limit", limit)
-                put("offset", offset)
-                // Omitted (not null/false) when unset — the default surface.
-                if (sharedWithMe) {
-                    put("filter", buildJsonObject { put("sharedWithMe", true) })
-                }
+        val variables = buildJsonObject {
+            put("limit", limit)
+            put("offset", offset)
+            // Omitted (not null/false) when unset — the default surface.
+            if (sharedWithMe) {
+                put("filter", buildJsonObject { put("sharedWithMe", true) })
             }
-            execute(query, MemoriesPayload.serializer(), variables).memories
         }
+        return execute(query, MemoriesPayload.serializer(), variables).memories
+    }
+
+    /** One memory by PK or fully-qualified URN; null when denied or missing. */
+    suspend fun memory(ref: String): Memory? {
+        val query = """
+            query(${'$'}ref: ID!) {
+              memory(ref: ${'$'}ref) { $MEMORY_FIELDS }
+            }
+        """.trimIndent()
+        val variables = buildJsonObject { put("ref", ref) }
+        return execute(query, MemoryPayload.serializer(), variables).memory
     }
 
     /**
      * Browse a single memory's nodes (no search query — a deterministic
-     * filtered list, sorted by loc so the tree order is stable).
+     * filtered list, sorted by loc so the tree order is stable). [pageSize] is
+     * capped at 200 by the server, which gives no total for this list.
      */
-    suspend fun memoryNodes(memoryId: String, limit: Int = 200): List<AmalitNode> {
+    fun memoryNodePager(memoryId: String, pageSize: Int = 50): NodePager =
+        NodePager { offset -> memoryNodes(memoryId, pageSize, offset) }
+
+    private suspend fun memoryNodes(memoryId: String, limit: Int, offset: Int): NodePage {
         val query = """
-            query(${'$'}filter: NodeFilter, ${'$'}limit: Int) {
-              findNodes(filter: ${'$'}filter, sort: loc, limit: ${'$'}limit) {
+            query(${'$'}filter: NodeFilter, ${'$'}limit: Int, ${'$'}offset: Int) {
+              findNodes(filter: ${'$'}filter, sort: loc, limit: ${'$'}limit, offset: ${'$'}offset) {
+                hasMore
                 hits { node { $NODE_FIELDS } }
               }
             }
         """.trimIndent()
         val variables = buildJsonObject {
             put("filter", buildJsonObject {
-                put("memoryIds", buildJsonArray { add(memoryId) })
+                put("memoryRefs", buildJsonArray { add(memoryId) })
             })
             put("limit", limit)
+            put("offset", offset)
         }
-        return execute(query, FindNodesPayload.serializer(), variables).findNodes.nodes
+        return execute(query, FindNodesPayload.serializer(), variables)
+            .findNodes.toPage(limit, offset)
     }
 
     /**
@@ -104,13 +114,17 @@ class AmalitClient(
         return execute(query, NodePayload.serializer(), variables).node
     }
 
-    suspend fun findNodes(search: String, limit: Int = 50): List<AmalitNode> {
+    /** Keyword search, best match first. [pageSize] is capped at 200 by the server. */
+    fun searchPager(search: String, pageSize: Int = 50): NodePager =
+        NodePager { offset -> findNodes(search, pageSize, offset) }
+
+    private suspend fun findNodes(search: String, limit: Int, offset: Int): NodePage {
         // The search box is free-form text, but findNodes' keyword mode parses
         // a boolean query grammar — send a literal-safe form so no user input
         // is rejected as malformed syntax.
         val safe = literalSafeQuery(search)
         return try {
-            keywordSearch(safe, limit)
+            keywordSearch(safe, limit, offset)
         } catch (e: AmalitException.BadUserInput) {
             // Defensive backstop: if the sanitizer missed a parser edge case,
             // retry once with the whole input as a quoted phrase (the
@@ -118,16 +132,17 @@ class AmalitClient(
             // error dialog.
             val quoted = quotedPhrase(search)
             if (quoted == safe) throw e
-            keywordSearch(quoted, limit)
+            keywordSearch(quoted, limit, offset)
         }
     }
 
-    private suspend fun keywordSearch(search: String, limit: Int): List<AmalitNode> {
+    private suspend fun keywordSearch(search: String, limit: Int, offset: Int): NodePage {
         // mode:keyword keeps the old substring-search intent (now stemmed,
         // relevance-ranked Postgres FTS) without pulling in the vector index.
         val query = """
-            query(${'$'}query: String, ${'$'}limit: Int) {
-              findNodes(query: ${'$'}query, mode: keyword, limit: ${'$'}limit) {
+            query(${'$'}query: String, ${'$'}limit: Int, ${'$'}offset: Int) {
+              findNodes(query: ${'$'}query, mode: keyword, limit: ${'$'}limit, offset: ${'$'}offset) {
+                hasMore
                 hits { node { $NODE_FIELDS } }
               }
             }
@@ -135,31 +150,10 @@ class AmalitClient(
         val variables = buildJsonObject {
             put("query", search)
             put("limit", limit)
+            put("offset", offset)
         }
-        return execute(query, FindNodesPayload.serializer(), variables).findNodes.nodes
-    }
-
-    // MARK: Paging
-
-    /**
-     * Accumulate offset pages from a #473 find-many query until the envelope's
-     * `total` is reached (or a short/empty page says the server has no more).
-     * [maxPages] is a defensive cap on round-trips so a misbehaving `total` can
-     * never loop forever: 25 × 200 = 5,000 items, far beyond what the apps can
-     * usefully show.
-     */
-    private suspend fun <T> fetchAllPages(
-        pageSize: Int = 200,
-        maxPages: Int = 25,
-        fetch: suspend (limit: Int, offset: Int) -> Page<T>,
-    ): List<T> {
-        val items = mutableListOf<T>()
-        repeat(maxPages) {
-            val page = fetch(pageSize, items.size)
-            items += page.items
-            if (page.items.size < pageSize || items.size >= page.total) return items
-        }
-        return items
+        return execute(query, FindNodesPayload.serializer(), variables)
+            .findNodes.toPage(limit, offset)
     }
 
     // MARK: Transport
@@ -229,12 +223,16 @@ class AmalitClient(
     private data class MemoriesPayload(val memories: Page<Memory>)
 
     @Serializable
+    private data class MemoryPayload(val memory: Memory? = null)
+
+    @Serializable
     private data class NodePayload(val node: AmalitNodeDetail? = null)
 
     @Serializable
     private data class FindNodesPayload(val findNodes: FindNodesResult)
 
     companion object {
+        private const val MEMORY_FIELDS = "id urn name shortDescription class"
         private const val NODE_FIELDS = "id loc name description nodeType urn memory { urn name }"
 
         /**

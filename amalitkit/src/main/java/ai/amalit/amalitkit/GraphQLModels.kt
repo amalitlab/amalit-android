@@ -35,6 +35,9 @@ data class AmalitNode(
     data class NodeMemory(val urn: String, val name: String)
 }
 
+/** One page of `findNodes` hits; [nextOffset] is null on the last one. */
+internal data class NodePage(val nodes: List<AmalitNode>, val nextOffset: Int?)
+
 /**
  * Full node detail as returned by `node(ref:)` — everything [AmalitNode]
  * carries plus the long-form fields the detail screen renders.
@@ -106,9 +109,22 @@ internal data class Page<T>(val items: List<T>, val total: Int)
  * [nodes] flattens `hits[].node` back to the list the callers use.
  */
 @Serializable
-internal data class FindNodesResult(val hits: List<Hit>) {
+internal data class FindNodesResult(
+    val hits: List<Hit>,
+    /** Null when not asked for, or where the search mode can't tell. */
+    val hasMore: Boolean? = null,
+) {
     @Serializable
     data class Hit(val node: AmalitNode)
 
     val nodes: List<AmalitNode> get() = hits.map { it.node }
+
+    /** This result as the page that [limit] and [offset] asked for. */
+    fun toPage(limit: Int, offset: Int): NodePage {
+        // A search page is cut first and drops rows that have since become
+        // unreadable after, so a short page is not the last one and the offset
+        // advances by what was asked for, not by what came back.
+        val more = hits.isNotEmpty() && (hasMore ?: (hits.size >= limit))
+        return NodePage(nodes, nextOffset = if (more) offset + limit else null)
+    }
 }

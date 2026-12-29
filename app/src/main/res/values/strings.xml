@@ -27,6 +27,9 @@
     <string name="open_the_portal">Open the Portal</string>
     <string name="no_results_title">No results</string>
     <string name="no_results_body">No nodes match “%1$s”.</string>
+    <string name="loading_more">Loading more</string>
+    <string name="load_more_failed">Couldn’t load more.</string>
+    <string name="retry">Retry</string>
     <string name="badge_shared">shared</string>
 
     <!-- Account menu -->
@@ -52,6 +55,7 @@
     <string name="section_content">Content</string>
     <string name="section_abstract">Abstract</string>
     <string name="section_nodes">Nodes (%1$d)</string>
+    <string name="section_nodes_more">Nodes (%1$d+)</string>
     <string name="nodes_empty">No nodes yet.</string>
     <string name="node_unavailable">This node is no longer available.</string>
 
