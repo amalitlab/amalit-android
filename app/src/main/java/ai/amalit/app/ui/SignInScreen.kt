@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ai.amalit.app.AppUiState
 import ai.amalit.app.AuthState
+import ai.amalit.app.BuildConfig
 import ai.amalit.app.R
 import ai.amalit.amalitkit.OAuthService.LoginProvider
 
@@ -117,6 +118,19 @@ fun SignInScreen(
                     textAlign = TextAlign.Center,
                 )
             }
+
+            // Here as well as in About, which is only reachable once signed in:
+            // a tester who can't sign in still needs to say which build they have.
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = stringResource(
+                    R.string.about_version,
+                    BuildConfig.VERSION_NAME,
+                    BuildConfig.VERSION_CODE,
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

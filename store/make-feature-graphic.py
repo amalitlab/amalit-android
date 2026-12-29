@@ -22,7 +22,7 @@ DST = ROOT / 'store/play-feature-graphic-1024x500.png'
 # Brand blue (#219EBC, shared with amalit-ios' AccentColor) deepened toward a
 # darker teal so the gradient stays calm behind white type.
 TOP, BOT = (0x2A, 0xB2, 0xD2), (0x12, 0x63, 0x7A)
-TITLE, TAGLINE = 'Amalit', 'Knowledge lego-style'
+TITLE, TAGLINE = 'Amalit', 'Your memory. Secure. Any AI.'
 MARK_SIZE, GAP = 232, 48
 
 img = Image.new('RGB', (W, H))
