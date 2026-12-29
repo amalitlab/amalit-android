@@ -1,6 +1,6 @@
-# Amalit for Android
+# Amalit Go for Android
 
-Native Android client for the [Amalit](https://amalit.ai) knowledge-memory
+Amalit Go is the native Android client for the [Amalit](https://amalit.ai) knowledge-memory
 platform, and the counterpart of [amalit-ios](../amalit-ios). v1 scope: sign in
 with your Amalit account and search across your memories.
 
@@ -25,8 +25,8 @@ flavor picks which one a build talks to:
 
 | Flavor | API | Portal | App name |
 |---|---|---|---|
-| `production` (default) | `https://api-us.amalit.ai` | `https://us.amalit.ai` | Amalit |
-| `staging` | `https://amalit-staging-api.baragaun.com` | `https://amalit-staging.baragaun.com` | Amalit Staging |
+| `production` (default) | `https://api-us.amalit.ai` | `https://us.amalit.ai` | Amalit Go |
+| `staging` | `https://amalit-staging-api.baragaun.com` | `https://amalit-staging.baragaun.com` | Amalit Go Staging |
 
 In Android Studio, pick the flavor in **Build Variants** (e.g. `stagingDebug`).
 Upload staging bundles to an internal or closed testing track only.

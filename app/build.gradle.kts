@@ -74,14 +74,14 @@ android {
         create("production") {
             dimension = "environment"
             isDefault = true
-            resValue("string", "app_name", "Amalit")
+            resValue("string", "app_name", "Amalit Go")
             buildConfigField("String", "AMALIT_ENVIRONMENT", "\"production\"")
             buildConfigField("String", "AMALIT_API_BASE_URL", "\"https://api-us.amalit.ai\"")
             buildConfigField("String", "AMALIT_PORTAL_BASE_URL", "\"https://us.amalit.ai\"")
         }
         create("staging") {
             dimension = "environment"
-            resValue("string", "app_name", "Amalit Staging")
+            resValue("string", "app_name", "Amalit Go Staging")
             buildConfigField("String", "AMALIT_ENVIRONMENT", "\"staging\"")
             buildConfigField("String", "AMALIT_API_BASE_URL", "\"https://amalit-staging-api.baragaun.com\"")
             buildConfigField("String", "AMALIT_PORTAL_BASE_URL", "\"https://amalit-staging.baragaun.com\"")
