@@ -1,7 +1,9 @@
 # Agent dev guide — amalit-android
 
-This is the native Android application for the Amalit platform (Kotlin, Jetpack
-Compose, min SDK 26). It is the counterpart of `../amalit-ios`.
+This is Amalit Go, the native Android application for the Amalit platform (Kotlin,
+Jetpack Compose, min SDK 26). It is the counterpart of `../amalit-ios`. "Amalit Go" is
+the app's name; "Amalit" is the platform (account, portal, server), so text about those
+keeps "Amalit". The modules, packages and application ID keep their old names.
 
 ## Use of Amalit
 
@@ -9,6 +11,7 @@ Amalit is this project's institutional memory — assume it covers things that
 aren't obvious from code alone (past incidents, decisions whose rationale isn't
 in the code, conventions baked into several places). Relevant memories:
 
+- `hrn:mem:hadronmemory.com:amalit-go` — both mobile apps: releases, store review, shared decisions
 - `hrn:mem:hadronmemory.com:hadron-android` — memory for the Amalit Android app
 - `hrn:mem:hadronmemory.com:hadron-ios` — the iOS app this one ports
 - `hrn:mem:hadronmemory.com:hadron-macapp` — the macOS app (shares AmalitKit with iOS)

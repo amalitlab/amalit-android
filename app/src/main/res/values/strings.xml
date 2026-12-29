@@ -2,7 +2,7 @@
 <resources>
 
     <!-- Sign-in -->
-    <string name="tagline">Your memory. Secure. Any AI.</string>
+    <string name="tagline">My memory. Secure. Any AI.</string>
     <string name="sign_in_apple">Continue with Apple</string>
     <string name="sign_in_github">Continue with GitHub</string>
     <string name="sign_in_google">Continue with Google</string>
@@ -39,7 +39,7 @@
     <string name="manage_account">Manage Account</string>
     <string name="about">About</string>
     <string name="sign_out">Sign Out</string>
-    <string name="sign_out_confirm_title">Sign out of Amalit?</string>
+    <string name="sign_out_confirm_title">Sign out of Amalit Go?</string>
     <string name="sign_out_confirm_body">You will need to sign in again to reach your memories.</string>
 
     <!-- Detail screens -->

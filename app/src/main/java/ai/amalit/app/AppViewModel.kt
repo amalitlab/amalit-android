@@ -402,8 +402,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             portalBaseUrl = BuildConfig.AMALIT_PORTAL_BASE_URL,
             callbackScheme = "ai.amalit.app",
             redirectUri = "ai.amalit.app://oauth-callback",
-            clientName = if (isProduction) "Amalit for Android"
-                else "Amalit for Android (${BuildConfig.AMALIT_ENVIRONMENT})",
+            clientName = if (isProduction) "Amalit Go for Android"
+                else "Amalit Go for Android (${BuildConfig.AMALIT_ENVIRONMENT})",
             storeName = if (isProduction) "ai.amalit.app"
                 else "ai.amalit.app.${BuildConfig.AMALIT_ENVIRONMENT}",
         )
