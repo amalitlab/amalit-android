@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import ai.amalit.app.AppViewModel
+import ai.amalit.app.Paging
 import ai.amalit.app.R
 import ai.amalit.amalitkit.AmalitNode
 import ai.amalit.amalitkit.Memory
@@ -114,13 +114,18 @@ fun HomeScreen(
                     isSearching = state.isSearching,
                     results = state.searchResults,
                     query = state.searchQuery,
+                    paging = state.searchPaging,
+                    onLoadMore = viewModel::loadMoreResults,
                     onOpenNode = onOpenNode,
                 )
 
                 else -> MemoriesList(
                     memories = state.memories,
+                    memoryCount = state.memoryCount,
                     sharedMemoryIds = state.sharedMemoryIds,
                     isLoading = state.isLoading,
+                    paging = state.memoryPaging,
+                    onLoadMore = viewModel::loadMoreMemories,
                     onOpenMemory = onOpenMemory,
                 )
             }
@@ -183,6 +188,8 @@ private fun SearchResults(
     isSearching: Boolean,
     results: List<AmalitNode>,
     query: String,
+    paging: Paging,
+    onLoadMore: (retry: Boolean) -> Unit,
     onOpenNode: (AmalitNode) -> Unit,
 ) {
     when {
@@ -193,7 +200,7 @@ private fun SearchResults(
             body = stringResource(R.string.no_results_body, query),
         )
 
-        else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+        else -> EndlessList(paging = paging, onLoadMore = onLoadMore) {
             items(results, key = { it.id }) { node ->
                 NodeRow(node = node, onClick = { onOpenNode(node) })
                 HorizontalDivider()
@@ -207,8 +214,11 @@ private fun SearchResults(
 @Composable
 private fun MemoriesList(
     memories: List<Memory>,
+    memoryCount: Int,
     sharedMemoryIds: Set<String>,
     isLoading: Boolean,
+    paging: Paging,
+    onLoadMore: (retry: Boolean) -> Unit,
     onOpenMemory: (Memory) -> Unit,
 ) {
     when {
@@ -227,10 +237,10 @@ private fun MemoriesList(
             },
         )
 
-        else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+        else -> EndlessList(paging = paging, onLoadMore = onLoadMore) {
             item {
                 Text(
-                    text = stringResource(R.string.memories_header, memories.size),
+                    text = stringResource(R.string.memories_header, memoryCount),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),

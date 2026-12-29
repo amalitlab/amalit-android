@@ -11,6 +11,8 @@ import ai.amalit.amalitkit.AmalitException
 import ai.amalit.amalitkit.AmalitNode
 import ai.amalit.amalitkit.MeUser
 import ai.amalit.amalitkit.Memory
+import ai.amalit.amalitkit.MemoryPager
+import ai.amalit.amalitkit.NodePager
 import ai.amalit.amalitkit.OAuthService
 import ai.amalit.amalitkit.SecureStore
 import kotlinx.coroutines.CancellationException
@@ -37,13 +39,28 @@ enum class AuthState {
     SignedIn,
 }
 
+/** Where an endless list stands beyond the rows already loaded. */
+data class Paging(
+    val hasMore: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    /** The last attempt failed. Scrolling won't try again; the user has to. */
+    val failed: Boolean = false,
+) {
+    fun canLoad(retry: Boolean) = hasMore && !isLoadingMore && (retry || !failed)
+}
+
 data class AppUiState(
     val authState: AuthState = AuthState.SignedOut,
     val me: MeUser? = null,
+    /** The pages loaded so far, not necessarily every memory. */
     val memories: List<Memory> = emptyList(),
+    /** How many memories there are in all. */
+    val memoryCount: Int = 0,
+    val memoryPaging: Paging = Paging(),
     /** Ids of memories the user reaches via a MemoryShare grant (badged in the list). */
     val sharedMemoryIds: Set<String> = emptySet(),
     val searchResults: List<AmalitNode> = emptyList(),
+    val searchPaging: Paging = Paging(),
     val searchQuery: String = "",
     val isLoading: Boolean = false,
     val isSearching: Boolean = false,
@@ -69,7 +86,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(AppUiState())
     val state: StateFlow<AppUiState> = _state.asStateFlow()
 
+    /** The search in flight: its first page, or a later one. */
     private var searchJob: Job? = null
+    private var searchPager: NodePager? = null
+
+    private var memoryPager: MemoryPager? = null
+    private var moreMemoriesJob: Job? = null
 
     /**
      * Set for as long as a sign-in is out at the browser. A resume with this
@@ -196,6 +218,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         store.delete(SecureStore.Key.ACCESS_TOKEN)
         oauth.cancelPendingAuthorization()
         searchJob?.cancel()
+        searchPager = null
+        moreMemoriesJob?.cancel()
+        memoryPager = null
         _state.value = AppUiState(authState = AuthState.SignedOut)
     }
 
@@ -204,27 +229,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun loadAll() {
         val client = client() ?: return
         if (_state.value.isLoading) return
-        _state.update { it.copy(isLoading = true, errorMessage = null) }
+        // This starts the memory list over, so a further page of the old one
+        // must not land in it.
+        moreMemoriesJob?.cancel()
+        _state.update {
+            it.copy(
+                isLoading = true,
+                errorMessage = null,
+                memoryPaging = it.memoryPaging.copy(isLoadingMore = false),
+            )
+        }
         try {
             coroutineScope {
                 val meResult = async { client.me() }
-                val ownResult = async { client.myMemories() }
-                val sharedResult = async { client.sharedMemories() }
+                val pager = client.memoryPager()
+                val firstPage = async { pager.next() }
 
                 val me = meResult.await()
-                // Merge the default surface with shared-with-me grants (the
-                // server keeps those behind an explicit filter); dedupe by id.
-                val own = ownResult.await()
-                val shared = sharedResult.await()
-                val ownIds = own.map { it.id }.toSet()
-                val merged = (own + shared.filterNot { it.id in ownIds })
-                    .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-
+                val page = firstPage.await()
+                memoryPager = pager
                 _state.update {
                     it.copy(
                         me = me,
-                        memories = merged,
-                        sharedMemoryIds = shared.map { m -> m.id }.toSet() - ownIds,
+                        memories = page.items,
+                        sharedMemoryIds = page.sharedIds,
+                        memoryCount = page.total,
+                        memoryPaging = Paging(hasMore = page.hasMore),
                     )
                 }
             }
@@ -239,29 +269,99 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { loadAll() }
     }
 
+    /**
+     * Append the next page of memories. Safe to call on every scroll: it does
+     * nothing while a page is on its way, at the end of the list, or after a
+     * failure — unless [retry] says the user asked for it.
+     */
+    fun loadMoreMemories(retry: Boolean = false) {
+        val pager = memoryPager ?: return
+        val current = _state.value
+        if (current.isLoading || !current.memoryPaging.canLoad(retry)) return
+        _state.update { it.copy(memoryPaging = Paging(hasMore = true, isLoadingMore = true)) }
+        moreMemoriesJob = viewModelScope.launch {
+            try {
+                val page = pager.next()
+                _state.update {
+                    it.copy(
+                        memories = it.memories + page.items,
+                        sharedMemoryIds = it.sharedMemoryIds + page.sharedIds,
+                        memoryCount = page.total,
+                        memoryPaging = Paging(hasMore = page.hasMore),
+                    )
+                }
+            } catch (e: CancellationException) {
+                // A refresh or sign-out, which owns the state now.
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(memoryPaging = Paging(hasMore = true, failed = true)) }
+                if (e is AmalitException.Unauthorized) handle(e)
+            }
+        }
+    }
+
     // MARK: - Search (debounced)
 
     fun search(query: String) {
         _state.update { it.copy(searchQuery = query) }
         searchJob?.cancel()
+        searchPager = null
         val trimmed = query.trim()
         if (trimmed.length < MIN_SEARCH_LENGTH) {
-            _state.update { it.copy(searchResults = emptyList(), isSearching = false) }
+            _state.update {
+                it.copy(
+                    searchResults = emptyList(),
+                    searchPaging = Paging(),
+                    isSearching = false,
+                )
+            }
             return
         }
-        _state.update { it.copy(isSearching = true) }
+        _state.update { it.copy(isSearching = true, searchPaging = Paging()) }
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS)
             val client = client() ?: return@launch
             try {
-                val results = client.findNodes(trimmed)
-                _state.update { it.copy(searchResults = results, isSearching = false) }
+                val pager = client.searchPager(trimmed)
+                val results = pager.next()
+                searchPager = pager
+                _state.update {
+                    it.copy(
+                        searchResults = results,
+                        searchPaging = Paging(hasMore = pager.hasMore),
+                        isSearching = false,
+                    )
+                }
             } catch (e: CancellationException) {
                 // Superseded by a newer keystroke, which owns the state now.
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(isSearching = false) }
                 handle(e)
+            }
+        }
+    }
+
+    /** Append the next page of search results; same rules as [loadMoreMemories]. */
+    fun loadMoreResults(retry: Boolean = false) {
+        val pager = searchPager ?: return
+        if (!_state.value.searchPaging.canLoad(retry)) return
+        _state.update { it.copy(searchPaging = Paging(hasMore = true, isLoadingMore = true)) }
+        searchJob = viewModelScope.launch {
+            try {
+                val results = pager.next()
+                _state.update {
+                    it.copy(
+                        searchResults = it.searchResults + results,
+                        searchPaging = Paging(hasMore = pager.hasMore),
+                    )
+                }
+            } catch (e: CancellationException) {
+                // Superseded by a new search, which owns the state now.
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(searchPaging = Paging(hasMore = true, failed = true)) }
+                if (e is AmalitException.Unauthorized) handle(e)
             }
         }
     }
